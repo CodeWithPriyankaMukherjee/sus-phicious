@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}report — sus-phicious.{% endblock %}
+
+{% block nav_links %}
+<a href="{{ url_for('index') }}#how-it-works">how it works</a>
+<a href="#the-receipts">the receipts</a>
+{% endblock %}
+
+{% block content %}
+
+<section class="verdict-section">
+    <p class="checked-url-label">you checked</p>
+    <p class="checked-url">{{ url }}</p>
+
+    <div class="verdict-panel">
+        <div class="verdict-top">
+            <div>
+                <h3 class="panel-label">overall verdict</h3>
+                {% if verdict == "sus" %}
+                    <p class="analysis-status danger"><img src="{{ url_for('static', filename='images/unsafe.png') }}" alt="🚨"> <span>phishing alert</span></p>
+                {% else %}
+                    <p class="analysis-status safe"><img src="{{ url_for('static', filename='images/safe.png') }}" alt="✅"> <span>safe to explore</span></p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h3 class="panel-label">risk level</h3>
+                <div class="risk-bar">
+                    <div class="risk-fill risk-{{ verdict }}">
+                        <span>{{ '95%' if verdict == 'sus' else '30%' }}</span>
+                    </div>
+                </div>
+                <p class="risk-text">{{ 'HIGH RISK' if verdict == 'sus' else 'LOW RISK' }}</p>
+            </div>
+        </div>
+
+        <div class="votes-table">
+            <h3 class="panel-label">model votes</h3>
+            <div class="vote-row vote-header">
+                <span>model</span><span>verdict</span>
+            </div>
+            <div class="vote-row">
+                <span class="vote-model">Logistic Regression</span>
+                <strong class="vote-verdict">{{ lr_prediction }}</strong>
+            </div>
+            <div class="vote-row">
+                <span class="vote-model">Linear SVM</span>
+                <strong class="vote-verdict">{{ svm_prediction }}</strong>
+            </div>
+            <div class="vote-row">
+                <span class="vote-model">Multinomial NB</span>
+                <strong class="vote-verdict">{{ mnb_prediction }}</strong>
+            </div>
+        </div>
+    </div>
+
+    <p class="verdict-detail">{{ detail }}</p>
+    <a href="{{ url_for('index') }}#url-form" class="pill pill-primary">check another url</a>
+</section>
+
+<section id="the-receipts" class="receipts">
+  <h2 class="section-title">the receipts</h2>
+  <p class="receipts-sub">
+    three models trained on the same data, judged on the same test set.
+    <strong>{{ best_model }}</strong> is currently running the checkpoint.
+  </p>
+
+  <div class="chart-block">
+    <h3 class="chart-title">accuracy, side by side</h3>
+    <div class="bar-chart">
+      {% for name, m in metrics.items() %}
+      <div class="bar-row">
+        <span class="bar-label">{{ name }}{% if name == best_model %} <span class="bar-crown">★ in use</span>{% endif %}</span>
+        <div class="bar-track">
+          <div class="bar-fill {% if name == best_model %}bar-fill-best{% endif %}" style="width: {{ (m.accuracy * 100) | round(1) }}%;">
+            <span class="bar-value">{{ (m.accuracy * 100) | round(1) }}%</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="chart-block">
+    <h3 class="chart-title">precision / recall / f1</h3>
+    <table class="metrics-table">
+      <thead>
+        <tr>
+          <th>model</th>
+          <th>precision</th>
+          <th>recall</th>
+          <th>f1-score</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for name, m in metrics.items() %}
+        <tr class="{% if name == best_model %}row-best{% endif %}">
+          <td>{{ name }}</td>
+          <td>{{ m.precision }}</td>
+          <td>{{ m.recall }}</td>
+          <td>{{ m.f1 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="chart-block">
+    <h3 class="chart-title">confusion matrices</h3>
+    <div class="cm-grid">
+      {% for name, m in metrics.items() %}
+      {% set cm = m.confusion_matrix %}
+      {% set cm_max = [cm[0][0], cm[0][1], cm[1][0], cm[1][1]] | max %}
+      <div class="cm-card">
+        <p class="cm-title">{{ name }}</p>
+        <div class="cm-matrix">
+          <div class="cm-cell cm-tn" style="--intensity: {{ (cm[0][0] / cm_max) }}">
+            <span class="cm-num">{{ cm[0][0] }}</span><span class="cm-tag">true good</span>
+          </div>
+          <div class="cm-cell cm-fp" style="--intensity: {{ (cm[0][1] / cm_max) }}">
+            <span class="cm-num">{{ cm[0][1] }}</span><span class="cm-tag">false sus</span>
+          </div>
+          <div class="cm-cell cm-fn" style="--intensity: {{ (cm[1][0] / cm_max) }}">
+            <span class="cm-num">{{ cm[1][0] }}</span><span class="cm-tag">missed sus</span>
+          </div>
+          <div class="cm-cell cm-tp" style="--intensity: {{ (cm[1][1] / cm_max) }}">
+            <span class="cm-num">{{ cm[1][1] }}</span><span class="cm-tag">caught sus</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

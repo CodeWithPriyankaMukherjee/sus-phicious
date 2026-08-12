@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+  
+{% block title %}sus-phicious {% endblock %}
+
+{% block content %}
+
+<section class="hero">
+  <section class="hero">
+
+    <img
+        src="{{ url_for('static', filename='/images/search.png') }}"
+        alt=""
+        class="floaty floaty-left"
+        aria-hidden="true">
+
+    <img
+        src="{{ url_for('static', filename='/images/file.png') }}"
+        alt=""
+        class="floaty floaty-right"
+        aria-hidden="true">
+
+  <h1 class="headline">
+    <span class="highlight">the checkpoint</span>
+    for every link<br>
+    someone sent you
+  </h1>
+
+  <span class="chip">where sketchy links get spotted before you click</span>
+
+  <form id="url-form" class="url-form" action="{{ url_for('check') }}" method="POST" novalidate>
+    <input
+      type="text"
+      name="url"
+      class="url-input"
+      placeholder="paste a url — https://totally-legit-bank.com"
+      autocomplete="off"
+    >
+    <p id="error-message" class="error-message"></p>
+    <button type="submit" class="pill pill-primary">run the check</button>
+  </form>
+
+  <p class="hero-sub">no sign-up, no logging.just a verdict.</p>
+</section>
+
+<section id="how-it-works" class="how">
+    
+  <h2 class="section-title"><span class="highlight">how the website works</span></h2>
+  <div class="how-grid">
+    <div class="how-step">
+      <span class="how-num">01</span>
+      <h3>paste it</h3>
+      <p>drop the full link, the one from the email, text, or DM that felt a little too eager.</p>
+    </div>
+    <div class="how-step">
+      <span class="how-num">02</span>
+      <h3>we scan it</h3>
+      <p>the url gets stripped down and run through a model trained on real phishing patterns.</p>
+    </div>
+    <div class="how-step">
+      <span class="how-num">03</span>
+      <h3>you get a verdict</h3>
+      <p>cleared to use, or flagged sus with the receipts on how sure we actually are.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
